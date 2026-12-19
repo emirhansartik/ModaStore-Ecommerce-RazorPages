@@ -1,0 +1,87 @@
+﻿@page
+@model ModaStore.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Admin Paneli</h1>
+        <p class="text-muted mb-0 small">Mağaza özeti ve yönetim ekranları</p>
+    </div>
+    <a asp-page="/Index" class="btn btn-outline-secondary btn-sm">Mağazaya Dön</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Toplam Ürün</div>
+                <div class="display-6 fw-bold">@Model.ProductCount</div>
+                @if (Model.LowStockCount > 0)
+                {
+                    <div class="small text-danger mt-1">@Model.LowStockCount ürün kritik stokta</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Kategori</div>
+                <div class="display-6 fw-bold">@Model.CategoryCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Sipariş</div>
+                <div class="display-6 fw-bold">@Model.OrderCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Kayıtlı Kullanıcı</div>
+                <div class="display-6 fw-bold">@Model.UserCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold">Kategori Yönetimi</h2>
+                <p class="text-muted small flex-grow-1">
+                    Giyim kategorilerini ekleyin, düzenleyin veya bağlı ürünü olmayan kategorileri silin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-page="/Admin/Categories/Index" class="btn btn-dark btn-sm">Kategorileri Listele</a>
+                    <a asp-page="/Admin/Categories/Create" class="btn btn-outline-dark btn-sm">+ Yeni Kategori</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold">Ürün Yönetimi</h2>
+                <p class="text-muted small flex-grow-1">
+                    Ürün adı, fiyat, stok, beden, kategori ve görsellerini ekleyin veya güncelleyin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-page="/Admin/Products/Index" class="btn btn-dark btn-sm">Ürünleri Listele</a>
+                    <a asp-page="/Admin/Products/Create" class="btn btn-outline-dark btn-sm">+ Yeni Ürün</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

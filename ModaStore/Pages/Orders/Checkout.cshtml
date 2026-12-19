@@ -1,0 +1,77 @@
+﻿@page
+@model ModaStore.Pages.Orders.CheckoutModel
+@{
+    ViewData["Title"] = "Siparişi Tamamla";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Siparişi Tamamla</h1>
+        <p class="text-muted small mb-0">Teslimat bilgilerinizi onaylayarak siparişinizi oluşturabilirsiniz.</p>
+    </div>
+    <a asp-page="/Cart/Index" class="btn btn-outline-secondary btn-sm">Sepete Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Teslimat Bilgileri</h2>
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label asp-for="Input.ShippingAddress" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Input.ShippingAddress" class="form-control" rows="4"
+                                  placeholder="Mahalle, sokak, bina/daire no, ilçe ve il bilgilerinizi giriniz."></textarea>
+                        <span asp-validation-for="Input.ShippingAddress" class="text-danger small"></span>
+                    </div>
+
+                    <div class="alert alert-light border small text-muted mb-4">
+                        Bu uygulama dönem sonu projesi kapsamında geliştirilmiştir; gerçek ödeme entegrasyonu bulunmamaktadır. Sipariş onaylandığında stoklar güncellenir ve sepetiniz temizlenir.
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-lg w-100">Siparişi Onayla</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Sipariş Özeti (@Model.TotalQuantity adet)</h2>
+
+                <ul class="list-group list-group-flush mb-3">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-semibold small">@item.ProductName</div>
+                                <div class="text-muted small">@item.Quantity adet &times; @item.UnitPrice.ToString("N2") ₺</div>
+                            </div>
+                            <span class="fw-semibold small text-nowrap">@item.LineTotal.ToString("N2") ₺</span>
+                        </li>
+                    }
+                </ul>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Kargo</span>
+                    <span class="text-success fw-semibold">Ücretsiz</span>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Genel Toplam</span>
+                    <span class="fs-5 fw-bold">@Model.TotalAmount.ToString("N2") ₺</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

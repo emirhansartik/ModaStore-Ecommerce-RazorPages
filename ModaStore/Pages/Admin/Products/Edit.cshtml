@@ -1,0 +1,83 @@
+﻿@page "{id:int}"
+@model ModaStore.Pages.Admin.Products.EditModel
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold mb-0">Ürün Düzenle</h1>
+            <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Product.Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Product.Name" class="form-label"></label>
+                            <input asp-for="Product.Name" class="form-control" />
+                            <span asp-validation-for="Product.Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Product.CategoryId" class="form-label"></label>
+                            <select asp-for="Product.CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                                <option value="">Kategori seçiniz</option>
+                            </select>
+                            <span asp-validation-for="Product.CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Product.Price" class="form-label"></label>
+                            <input asp-for="Product.Price" type="text" inputmode="decimal" data-val="false" class="form-control" />
+                            <span asp-validation-for="Product.Price" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Product.Stock" class="form-label"></label>
+                            <input asp-for="Product.Stock" type="number" min="0" class="form-control" />
+                            <span asp-validation-for="Product.Stock" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Product.Size" class="form-label"></label>
+                            <input asp-for="Product.Size" class="form-control" />
+                            <span asp-validation-for="Product.Size" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Product.Description" class="form-label"></label>
+                            <textarea asp-for="Product.Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Product.Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label d-block">Mevcut Görsel</label>
+                            <img src="@(string.IsNullOrWhiteSpace(Model.Product.ImageUrl) ? "/images/products/placeholder.png" : Model.Product.ImageUrl)"
+                                 alt="@Model.Product.Name"
+                                 class="rounded border object-fit-cover mb-2"
+                                 style="width: 110px; height: 110px;" />
+                            <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                            <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                            <div class="form-text">Yeni görsel seçmezseniz mevcut görsel korunur.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-dark">Güncelle</button>
+                        <a asp-page="./Index" class="btn btn-light">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

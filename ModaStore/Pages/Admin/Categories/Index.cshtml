@@ -1,0 +1,59 @@
+﻿@page
+@model ModaStore.Pages.Admin.Categories.IndexModel
+@{
+    ViewData["Title"] = "Kategori Yönetimi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Kategori Yönetimi</h1>
+        <p class="text-muted small mb-0">Toplam @Model.Categories.Count kategori</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Admin/Index" class="btn btn-outline-secondary btn-sm">Admin Paneline Dön</a>
+        <a asp-page="./Create" class="btn btn-dark btn-sm">+ Yeni Kategori</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Kategori Adı</th>
+                    <th>Açıklama</th>
+                    <th class="text-center">Ürün Sayısı</th>
+                    <th class="text-end" style="width: 190px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Categories.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">Henüz kategori eklenmemiş.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Categories)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Name</td>
+                            <td class="text-muted small">@(string.IsNullOrWhiteSpace(item.Description) ? "-" : item.Description)</td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@item.ProductCount</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="d-inline"
+                                      onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

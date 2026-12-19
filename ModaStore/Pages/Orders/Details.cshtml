@@ -1,0 +1,88 @@
+﻿@page "{id:int}"
+@model ModaStore.Pages.Orders.DetailsModel
+@{
+    ViewData["Title"] = $"Sipariş #{Model.Order.Id}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Sipariş #@Model.Order.Id</h1>
+        <p class="text-muted small mb-0">@Model.Order.OrderDate.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+    <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">Siparişlerime Dön</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted mb-1">Sipariş Durumu</div>
+                <span class="badge bg-success fs-6">@Model.Order.Status</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted mb-1">Toplam Tutar</div>
+                <div class="fs-5 fw-bold">@Model.Order.TotalAmount.ToString("N2") ₺</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted mb-1">Teslimat Adresi</div>
+                <div class="small fw-semibold">@Model.Order.ShippingAddress</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">Sipariş İçeriği</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ürün</th>
+                    <th class="text-end">Birim Fiyat</th>
+                    <th class="text-center">Adet</th>
+                    <th class="text-end">Satır Toplamı</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var detail in Model.Order.OrderDetails)
+                {
+                    var img = string.IsNullOrWhiteSpace(detail.Product?.ImageUrl)
+                    ? "/images/products/placeholder.png"
+                    : detail.Product.ImageUrl;
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@img" alt="@(detail.Product?.Name ?? "Ürün")"
+                                     class="rounded border object-fit-cover"
+                                     style="width: 52px; height: 52px;" />
+                                <a asp-page="/Products/Details" asp-route-id="@detail.ProductId"
+                                   class="fw-semibold text-decoration-none text-dark">
+                                    @(detail.Product?.Name ?? "Ürün")
+                                </a>
+                            </div>
+                        </td>
+                        <td class="text-end">@detail.UnitPrice.ToString("N2") ₺</td>
+                        <td class="text-center">@detail.Quantity</td>
+                        <td class="text-end fw-semibold">@((detail.UnitPrice * detail.Quantity).ToString("N2")) ₺</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">Genel Toplam</td>
+                    <td class="text-end fw-bold fs-6">@Model.Order.TotalAmount.ToString("N2") ₺</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

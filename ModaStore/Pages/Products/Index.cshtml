@@ -1,0 +1,170 @@
+﻿@page
+@model ModaStore.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = Model.SelectedCategoryName != null ? $"{Model.SelectedCategoryName} - Koleksiyon" : "Koleksiyon";
+    var returnUrl = $"{Request.Path}{Request.QueryString}";
+}
+
+<nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-page="/Index" class="text-decoration-none text-muted">Anasayfa</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">
+            @(Model.SelectedCategoryName ?? "Koleksiyon")
+        </li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+    <div>
+        <div class="ms-section-kicker mb-1">ModaStore 2026</div>
+        <h1 class="h2 ms-section-title mb-0">@(Model.SelectedCategoryName ?? "Tüm Ürünler")</h1>
+    </div>
+    <span class="badge bg-white text-dark border rounded-pill px-3 py-2 fw-semibold">
+        @Model.Products.Count ürün listeleniyor
+    </span>
+</div>
+
+<!-- Arama, Kategori ve Sıralama Kartı -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label asp-for="Search" class="form-label small fw-semibold text-muted mb-1">Ürün Ara</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                    </span>
+                    <input asp-for="Search" class="form-control border-start-0" placeholder="Ürün adı veya açıklama..." />
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="CategoryId" class="form-label small fw-semibold text-muted mb-1">Kategori</label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">Tüm Kategoriler</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id">@cat.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Sort" class="form-label small fw-semibold text-muted mb-1">Sıralama</label>
+                <select asp-for="Sort" class="form-select">
+                    <option value="">En Yeniler</option>
+                    <option value="price_asc">Fiyat: Artan</option>
+                    <option value="price_desc">Fiyat: Azalan</option>
+                    <option value="name_asc">İsim: A-Z</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-dark flex-grow-1">Uygula</button>
+                <a asp-page="./Index" class="btn btn-outline-secondary" title="Filtreleri Temizle">Sıfırla</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Hızlı Kategori Hap Filtreleri -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-page="./Index"
+       asp-route-search="@Model.Search"
+       asp-route-sort="@Model.Sort"
+       class="btn btn-sm ms-btn-pill px-3 @(!Model.CategoryId.HasValue || Model.CategoryId == 0 ? "btn-dark" : "btn-outline-dark")">
+        Tümü
+    </a>
+    @foreach (var cat in Model.Categories)
+    {
+        <a asp-page="./Index"
+           asp-route-categoryId="@cat.Id"
+           asp-route-search="@Model.Search"
+           asp-route-sort="@Model.Sort"
+           class="btn btn-sm ms-btn-pill px-3 @(Model.CategoryId == cat.Id ? "btn-dark" : "btn-outline-dark")">
+            @cat.Name
+        </a>
+    }
+</div>
+
+@if (!Model.Products.Any())
+{
+    <div class="bg-white rounded-4 p-5 text-center border">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+             style="width: 56px; height: 56px; background-color: #f3f1ec; color: #6c6a66;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+        </div>
+        <h2 class="h5 fw-bold mb-2">Aradığınız kriterlere uygun ürün bulunamadı</h2>
+        <p class="text-muted small mb-4">Arama kelimesini değiştirebilir veya tüm filtreleri sıfırlayabilirsiniz.</p>
+        <a asp-page="./Index" class="btn btn-dark btn-sm ms-btn-pill px-4">Tüm Ürünleri Göster</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        @foreach (var p in Model.Products)
+        {
+            var img = string.IsNullOrWhiteSpace(p.ImageUrl) ? "/images/products/placeholder.png" : p.ImageUrl;
+            <div class="col">
+                <article class="ms-product-card h-100 d-flex flex-column">
+                    <a asp-page="./Details" asp-route-id="@p.Id" class="ms-product-img-wrap">
+                        <span class="ms-product-badge-top">@p.Category?.Name</span>
+                        <img src="@img" alt="@p.Name" />
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h2 class="ms-product-title mb-1">
+                            <a asp-page="./Details" asp-route-id="@p.Id" class="text-decoration-none text-dark">@p.Name</a>
+                        </h2>
+                        @if (!string.IsNullOrWhiteSpace(p.Size))
+                        {
+                            <div class="text-muted mb-2" style="font-size: 0.78rem;">Beden: @p.Size</div>
+                        }
+                        <p class="text-muted small mb-3" style="font-size: 0.82rem;">
+                            @(p.Description.Length > 75 ? p.Description[..75] + "..." : p.Description)
+                        </p>
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="ms-price">@p.Price.ToString("N2") ₺</span>
+                                @if (p.Stock == 0)
+                                {
+                                    <span class="badge bg-danger-subtle text-danger-emphasis rounded-pill">Tükendi</span>
+                                }
+                                else if (p.Stock <= 5)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">Son @p.Stock adet</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success-subtle text-success-emphasis rounded-pill">Stokta: @p.Stock</span>
+                                }
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a asp-page="./Details" asp-route-id="@p.Id" class="btn btn-outline-dark btn-sm flex-grow-1">Detay</a>
+                                @if (p.Stock > 0)
+                                {
+                                    <form method="post" asp-page="/Cart/Index" asp-page-handler="Add">
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-dark btn-sm px-3">Sepete Ekle</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-secondary btn-sm px-3" disabled>Tükendi</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

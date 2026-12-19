@@ -1,0 +1,183 @@
+﻿@page "{id:int}"
+@model ModaStore.Pages.Products.DetailsModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var img = string.IsNullOrWhiteSpace(Model.Product.ImageUrl) ? "/images/products/placeholder.png" : Model.Product.ImageUrl;
+    var returnUrl = $"{Request.Path}{Request.QueryString}";
+    var sizeList = string.IsNullOrWhiteSpace(Model.Product.Size)
+        ? Array.Empty<string>()
+        : Model.Product.Size.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-page="/Index" class="text-decoration-none text-muted">Anasayfa</a></li>
+        <li class="breadcrumb-item"><a asp-page="./Index" class="text-decoration-none text-muted">Koleksiyon</a></li>
+        @if (Model.Product.Category != null)
+        {
+            <li class="breadcrumb-item">
+                <a asp-page="./Index" asp-route-categoryId="@Model.Product.CategoryId" class="text-decoration-none text-muted">
+                    @Model.Product.Category.Name
+                </a>
+            </li>
+        }
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">@Model.Product.Name</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm mb-5">
+    <div class="card-body p-4 p-lg-5">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="rounded-4 overflow-hidden border ratio ratio-1x1" style="background-color: #efede8;">
+                    <img src="@img" alt="@Model.Product.Name" class="w-100 h-100 object-fit-cover" />
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-7">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="ms-section-kicker">@Model.Product.Category?.Name</span>
+                    @if (Model.TotalSold > 0)
+                    {
+                        <span class="badge rounded-pill px-3 py-1" style="background-color: #111111; color: #c8a97e;">
+                            @Model.TotalSold adet satıldı
+                        </span>
+                    }
+                </div>
+
+                <h1 class="display-6 fw-bold mb-2" style="letter-spacing: -0.02em;">@Model.Product.Name</h1>
+                <div class="fs-2 fw-bold mb-3" style="letter-spacing: -0.02em;">@Model.Product.Price.ToString("N2") ₺</div>
+
+                <p class="text-muted mb-4" style="line-height: 1.7;">@Model.Product.Description</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border h-100" style="background-color: #faf9f7;">
+                            <div class="small text-muted mb-1">Stok Durumu</div>
+                            @if (Model.Product.Stock == 0)
+                            {
+                                <span class="badge bg-danger-subtle text-danger-emphasis rounded-pill fs-6">Tükendi</span>
+                            }
+                            else if (Model.Product.Stock <= 5)
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill fs-6">Kritik Stok (@Model.Product.Stock adet)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success-subtle text-success-emphasis rounded-pill fs-6">@Model.Product.Stock adet mevcut</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border h-100" style="background-color: #faf9f7;">
+                            <div class="small text-muted mb-2">Mevcut Beden Seçenekleri</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                @if (sizeList.Length > 0)
+                                {
+                                    @foreach (var size in sizeList)
+                                    {
+                                        <span class="badge bg-white text-dark border px-2 py-1 fw-semibold">@size</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-white text-dark border px-2 py-1 fw-semibold">Standart</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Product.Stock > 0)
+                {
+                    <form method="post" asp-page="/Cart/Index" asp-page-handler="Add" class="d-flex flex-wrap align-items-end gap-3 mb-4">
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                        <div style="width: 115px;">
+                            <label for="quantity" class="form-label small fw-semibold text-muted mb-1">Adet</label>
+                            <input id="quantity" type="number" name="quantity" value="1" min="1" max="@Model.Product.Stock" class="form-control form-control-lg" />
+                        </div>
+
+                        <button type="submit" class="btn btn-dark btn-lg ms-btn-pill px-5">
+                            Sepete Ekle
+                        </button>
+                        <a asp-page="./Index" class="btn btn-outline-secondary btn-lg ms-btn-pill px-4">Geri Dön</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button type="button" class="btn btn-secondary btn-lg ms-btn-pill px-5" disabled>Stokta Yok</button>
+                        <a asp-page="./Index" class="btn btn-outline-secondary btn-lg ms-btn-pill px-4">Diğer Ürünlere Bak</a>
+                    </div>
+                }
+
+                <div class="d-flex flex-wrap gap-4 pt-3 border-top small text-muted">
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="1" y="3" width="15" height="13" />
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                            <circle cx="5.5" cy="18.5" r="2.5" />
+                            <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        Ücretsiz Kargo
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10" />
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                        </svg>
+                        14 Gün İade / Değişim
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        Canlı Stok Doğrulaması
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.RelatedProducts.Any())
+{
+    <section>
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+                <div class="ms-section-kicker mb-1">Aynı Kategoriden</div>
+                <h2 class="h4 ms-section-title mb-0">Benzer Ürünler</h2>
+            </div>
+            <a asp-page="./Index" asp-route-categoryId="@Model.Product.CategoryId" class="btn btn-outline-dark btn-sm ms-btn-pill px-3">
+                Kategoriye Git &rarr;
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var item in Model.RelatedProducts)
+            {
+                var relImg = string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/products/placeholder.png" : item.ImageUrl;
+                <div class="col">
+                    <article class="ms-product-card h-100 d-flex flex-column">
+                        <a asp-page="./Details" asp-route-id="@item.Id" class="ms-product-img-wrap">
+                            <span class="ms-product-badge-top">@item.Category?.Name</span>
+                            <img src="@relImg" alt="@item.Name" />
+                        </a>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <h3 class="ms-product-title mb-3">
+                                <a asp-page="./Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Name</a>
+                            </h3>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="ms-price">@item.Price.ToString("N2") ₺</span>
+                                <a asp-page="./Details" asp-route-id="@item.Id" class="btn btn-outline-dark btn-sm">İncele</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}

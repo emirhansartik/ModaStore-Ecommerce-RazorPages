@@ -1,0 +1,163 @@
+﻿@page
+@model ModaStore.Pages.Cart.IndexModel
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Sepetim</h1>
+        <p class="text-muted small mb-0">
+            Sepetinizde toplam <strong>@Model.TotalQuantity</strong> adet ürün bulunuyor.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Products/Index" class="btn btn-outline-dark btn-sm">Alışverişe Devam Et</a>
+        @if (Model.CartItems.Any())
+        {
+            <form method="post" asp-page-handler="Clear" class="d-inline"
+                  onsubmit="return confirm('Sepetteki tüm ürünleri silmek istediğinize emin misiniz?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sepeti Temizle</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!Model.CartItems.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h5 fw-bold mb-2">Sepetiniz şu an boş</h2>
+            <p class="text-muted small mb-4">Ürünlere göz atıp beğendiğiniz parçaları sepete ekleyebilirsiniz.</p>
+            <a asp-page="/Products/Index" class="btn btn-dark px-4">Ürünleri Keşfet</a>
+        </div>
+    </div>
+}
+else
+{
+    @if (Model.HasStockIssues)
+    {
+        <div class="alert alert-warning mb-3" role="alert">
+            Sepetinizdeki bazı ürünlerin adedi güncel stok miktarını aşıyor. Siparişi tamamlamadan önce lütfen adetleri güncelleyin veya ilgili ürünü çıkarın.
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ürün</th>
+                                <th class="text-end">Birim Fiyat</th>
+                                <th class="text-center" style="width: 155px;">Adet</th>
+                                <th class="text-end">Ara Toplam</th>
+                                <th class="text-end" style="width: 90px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.CartItems)
+                            {
+                                var img = string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/products/placeholder.png" : item.ImageUrl;
+                                var overStock = item.Quantity > item.AvailableStock || item.AvailableStock == 0;
+                                <tr class="@(overStock ? "table-warning" : "")">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@img" alt="@item.ProductName"
+                                                 class="rounded border object-fit-cover"
+                                                 style="width: 60px; height: 60px;" />
+                                            <div>
+                                                <a asp-page="/Products/Details" asp-route-id="@item.ProductId"
+                                                   class="fw-semibold text-decoration-none text-dark d-block">
+                                                    @item.ProductName
+                                                </a>
+                                                @if (item.AvailableStock == 0)
+                                                {
+                                                    <span class="badge bg-danger">Tükendi</span>
+                                                }
+                                                else if (item.Quantity > item.AvailableStock)
+                                                {
+                                                    <span class="small text-danger fw-semibold">
+                                                        Güncel stok: @item.AvailableStock adet
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="small text-muted">Stok: @item.AvailableStock adet</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">@item.UnitPrice.ToString("N2") ₺</td>
+                                    <td>
+                                        <div class="d-flex justify-content-center align-items-center gap-2">
+                                            <form method="post" asp-page-handler="Decrease" asp-route-productId="@item.ProductId" class="d-inline">
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm px-2" title="Azalt">−</button>
+                                            </form>
+                                            <span class="fw-semibold px-1">@item.Quantity</span>
+                                            <form method="post" asp-page-handler="Increase" asp-route-productId="@item.ProductId" class="d-inline">
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm px-2" title="Artır">+</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-semibold">@item.LineTotal.ToString("N2") ₺</td>
+                                    <td class="text-end">
+                                        <form method="post" asp-page-handler="Remove" asp-route-productId="@item.ProductId" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">Sipariş Özeti</h2>
+
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Toplam Ürün Adedi</span>
+                        <span class="fw-semibold">@Model.TotalQuantity adet</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Ara Toplam</span>
+                        <span class="fw-semibold">@Model.SubTotal.ToString("N2") ₺</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 small">
+                        <span class="text-muted">Kargo</span>
+                        <span class="text-success fw-semibold">Ücretsiz</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold">Genel Toplam</span>
+                        <span class="fs-5 fw-bold">@Model.TotalAmount.ToString("N2") ₺</span>
+                    </div>
+
+                    @if (Model.HasStockIssues)
+                    {
+                        <button type="button" class="btn btn-secondary w-100" disabled>Stok Uyarısını Giderin</button>
+                    }
+                    else
+                    {
+                        <a asp-page="/Orders/Checkout" class="btn btn-dark w-100 btn-lg">Siparişi Tamamla</a>
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <p class="small text-muted text-center mt-2 mb-0">
+                                Siparişi tamamlamak için giriş yapmanız istenecektir.
+                            </p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

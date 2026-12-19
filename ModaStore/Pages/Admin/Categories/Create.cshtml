@@ -1,0 +1,43 @@
+﻿@page
+@model ModaStore.Pages.Admin.Categories.CreateModel
+@{
+    ViewData["Title"] = "Yeni Kategori";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h4 fw-bold mb-0">Yeni Kategori Ekle</h1>
+            <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Category.Name" class="form-label"></label>
+                        <input asp-for="Category.Name" class="form-control" placeholder="Örn: Gömlek" />
+                        <span asp-validation-for="Category.Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Category.Description" class="form-label"></label>
+                        <textarea asp-for="Category.Description" class="form-control" rows="3" placeholder="Kategori hakkında kısa açıklama"></textarea>
+                        <span asp-validation-for="Category.Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark">Kaydet</button>
+                        <a asp-page="./Index" class="btn btn-light">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

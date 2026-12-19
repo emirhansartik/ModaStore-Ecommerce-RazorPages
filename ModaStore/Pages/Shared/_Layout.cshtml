@@ -1,0 +1,270 @@
+﻿@using ModaStore.Helpers
+@{
+    var cartCount = Context.Session.GetCartItemCount();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ModaStore</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Üst Duyuru Bandı -->
+    <div class="ms-announcement-bar text-center">
+        <div class="container">
+            <span>Yeni Sezon 2026 Koleksiyonu Yayında</span>
+            <span class="mx-2 opacity-50">•</span>
+            <span>Tüm Siparişlerde Ücretsiz Kargo</span>
+        </div>
+    </div>
+
+    <!-- Ana Navigasyon -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg ms-navbar">
+            <div class="container">
+                <a class="navbar-brand ms-brand" asp-page="/Index">
+                    MODASTORE<span class="ms-brand-dot">.</span>
+                </a>
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link ms-nav-link" asp-page="/Index">Anasayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ms-nav-link" asp-page="/Products/Index">Koleksiyon</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link ms-nav-link" asp-page="/Orders/Index">Siparişlerim</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item d-flex align-items-center ms-lg-2">
+                                <a class="ms-admin-pill text-decoration-none" asp-page="/Admin/Index">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    </svg>
+                                    Admin Paneli
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+                        <a class="ms-cart-btn text-decoration-none" asp-page="/Cart/Index" title="Sepetim">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                                <line x1="3" y1="6" x2="21" y2="6" />
+                                <path d="M16 10a4 4 0 0 1-8 0" />
+                            </svg>
+                            <span>Sepet</span>
+                            @if (cartCount > 0)
+                            {
+                                <span class="ms-cart-badge">@cartCount</span>
+                            }
+                        </a>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="ms-user-chip d-none d-xl-inline-flex" title="@User.Identity.Name">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                @User.Identity.Name
+                            </span>
+                            <form method="post" asp-page="/Account/Logout" class="d-inline">
+                                <button type="submit" class="btn btn-outline-dark btn-sm ms-btn-pill px-3">Çıkış</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-link text-dark text-decoration-none fw-semibold btn-sm px-2" asp-page="/Account/Login">Giriş Yap</a>
+                            <a class="btn btn-dark btn-sm ms-btn-pill px-3" asp-page="/Account/Register">Kayıt Ol</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4 py-lg-5 flex-grow-1">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success ms-alert alert-dismissible fade show shadow-sm mb-4" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger ms-alert alert-dismissible fade show shadow-sm mb-4" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- 4'lü Avantaj Şeridi -->
+    <section class="ms-trust-band">
+        <div class="ms-shell">
+            <div class="ms-trust-grid">
+                <div class="ms-trust-item">
+                    <span class="ms-trust-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 3h15v13H1z"></path>
+                            <path d="M16 8h4l3 3v5h-7V8z"></path>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                    </span>
+                    <div>
+                        <h4>Ücretsiz Kargo</h4>
+                        <p>Tüm siparişlerde alt limitsiz ücretsiz gönderim.</p>
+                    </div>
+                </div>
+
+                <div class="ms-trust-item">
+                    <span class="ms-trust-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 7v5l3 2"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h4>Hızlı Teslimat</h4>
+                        <p>Hafta içi 16:00'ya kadar verilen siparişler aynı gün kargoda.</p>
+                    </div>
+                </div>
+
+                <div class="ms-trust-item">
+                    <span class="ms-trust-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"></path>
+                            <path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M3 21v-5h5"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h4>Kolay Değişim &amp; İade</h4>
+                        <p>14 gün içinde koşulsuz beden değişimi ve ücretsiz iade.</p>
+                    </div>
+                </div>
+
+                <div class="ms-trust-item">
+                    <span class="ms-trust-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+                            <path d="M9.5 12.2l1.8 1.8 3.5-3.8"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h4>Güvenli Ödeme</h4>
+                        <p>256-bit SSL koruması ve 3D Secure ile güvenli alışveriş.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="ms-footer">
+        <div class="ms-shell">
+            <div class="ms-footer-grid">
+                <div class="ms-footer-brand">
+                    <a href="/" class="ms-footer-logo">MODASTORE<span>.</span></a>
+                    <p>Günlük giyimde zamansız kesimler, sade çizgiler ve kaliteli kumaşlarla hazırlanan 2026 sezon koleksiyonu.</p>
+                    <div class="ms-footer-contact">
+                        <a href="mailto:destek@modastore.com">destek@modastore.com</a>
+                        <span>·</span>
+                        <span>İstanbul, Türkiye</span>
+                    </div>
+                    <div class="ms-footer-socials" aria-label="Sosyal Medya">
+                        <a href="#" aria-label="Instagram">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                                <circle cx="12" cy="12" r="4"></circle>
+                                <circle cx="17.5" cy="6.5" r="0.7" fill="currentColor"></circle>
+                            </svg>
+                        </a>
+                        <a href="#" aria-label="X">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4l16 16"></path>
+                                <path d="M20 4L4 20"></path>
+                            </svg>
+                        </a>
+                        <a href="#" aria-label="E-posta">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                <path d="M3 7l9 6 9-6"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="ms-footer-col">
+                    <h5>Mağaza</h5>
+                    <ul>
+                        <li><a href="/">Anasayfa</a></li>
+                        <li><a href="/Products">Tüm Ürünler</a></li>
+                        <li><a href="/Cart">Sepetim</a></li>
+                    </ul>
+                </div>
+
+                <div class="ms-footer-col">
+                    <h5>Hesabım</h5>
+                    <ul>
+                        <li><a href="/Account/Login">Giriş Yap</a></li>
+                        <li><a href="/Account/Register">Kayıt Ol</a></li>
+                        <li><a href="/Orders">Siparişlerim</a></li>
+                    </ul>
+                </div>
+
+                <div class="ms-footer-col">
+                    <h5>Müşteri Hizmetleri</h5>
+                    <ul>
+                        <li><a href="#">Kargo &amp; Teslimat</a></li>
+                        <li><a href="#">İade ve Değişim</a></li>
+                        <li><a href="#">Beden Rehberi</a></li>
+                        <li><a href="#">Gizlilik ve Güvenlik</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="ms-footer-bottom">
+                <p>© 2026 ModaStore. Tüm hakları saklıdır.</p>
+                <div class="ms-payment-badges" aria-label="Ödeme Yöntemleri">
+                    <span>VISA</span>
+                    <span>Mastercard</span>
+                    <span>TROY</span>
+                    <span>3D Secure</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
